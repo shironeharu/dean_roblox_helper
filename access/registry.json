@@ -130,7 +130,7 @@
     {
       "id": "DEAN-C5AC96BC-B7AB0AAF-B7BB2F82-FB0BC1F4",
       "name": "하쿠",
-      "blocked": false,
+      "blocked": true,
       "expires": ""
     },
     {
