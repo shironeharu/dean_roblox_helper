@@ -46,7 +46,7 @@
     {
       "id": "DEAN-41EE2DA2-0FF5BF16-50A65343-39D99DDC",
       "name": "몽이",
-      "blocked": false,
+      "blocked": true,
       "expires": ""
     },
     {
