@@ -88,7 +88,7 @@
     {
       "id": "DEAN-6CFDA8BB-622006F7-B42DBA7D-8BDA10F4",
       "name": "제리",
-      "blocked": false,
+      "blocked": true,
       "expires": ""
     },
     {
