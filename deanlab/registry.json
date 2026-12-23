@@ -2,6 +2,12 @@
   "schema": 1,
   "devices": [
     {
+      "id": "DEAN-01EA75F6-D8644CF1-8D8D61B4-B198AA49",
+      "name": "론론",
+      "blocked": false,
+      "expires": ""
+    },
+    {
       "id": "DEAN-21220D7E-8A869AE9-0E201C78-82727F81",
       "name": "DEAN",
       "blocked": false,
