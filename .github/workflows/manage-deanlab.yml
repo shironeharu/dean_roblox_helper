@@ -1,0 +1,82 @@
+name: DEANLab · PC 등록 및 차단
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "upsert 등록·수정 / block 차단 / unblock 차단 해제 / list 목록 보기"
+        type: choice
+        options: [upsert, block, unblock, list]
+        default: upsert
+        required: true
+      pc_id:
+        description: "딘쿠션랩에서 복사한 PC ID (list는 생략)"
+        type: string
+      name:
+        description: "공개 닉네임 (등록·수정 시 필수, 1~24자)"
+        type: string
+      expires:
+        description: "만료일 YYYY-MM-DD (한국 시간 해당일 끝까지, 빈칸은 무기한)"
+        type: string
+      blocked:
+        description: "등록·수정할 때 차단 상태로 저장"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/manage-deanlab.yml"
+      - "deanlab/manage.mjs"
+      - "deanlab/manage.test.mjs"
+      - "scripts/manage-access.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: DEANLab 전용 목록과 등록 규칙 검사
+        run: |
+          node --test deanlab/manage.test.mjs
+          GITHUB_STEP_SUMMARY="" node deanlab/manage.mjs
+  manage:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deanlab-pc-registry
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: DEANLab 등록 확인 및 변경
+        env:
+          ACCESS_ACTION: ${{ inputs.action }}
+          ACCESS_PC_ID: ${{ inputs.pc_id }}
+          ACCESS_NAME: ${{ inputs.name }}
+          ACCESS_EXPIRES: ${{ inputs.expires }}
+          ACCESS_BLOCKED: ${{ inputs.blocked }}
+        run: node deanlab/manage.mjs
+      - name: DEANLab 목록만 저장
+        if: inputs.action != 'list'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- deanlab/registry.json deanlab/allowlist.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update DEANLab PC registry"
+          git push origin HEAD:main
